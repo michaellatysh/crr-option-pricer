@@ -25,7 +25,6 @@ fractions. The goal is a production-style CRR pricer in which **every relevant d
 - `objects/conventions.py`: market conventions (ACT/365F year fraction `tau`).
 - `objects/tree.py`: `BinomialTree`, the uniform ACT/365F grid with key dates snapped to nodes.
 - `objects/pricer.py`: the pricer (models, Greeks, dividends, exercise schedules, conventions).
-- `M_Latysh_CRR_Option_Pricer.py`: earlier single-file version, kept for reference.
 
 ## Coding guidelines
 

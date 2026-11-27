@@ -1,9 +1,21 @@
-# %%
+# %% [markdown]
+## Project 3. Binomial trees in practice: CRR with discrete dividends, Bermudan exercise and market conventions
+# Motivation
+# The Cox–Ross–Rubinstein (CRR) tree is a discrete replication argument that converges to BSM,
+# and it handles early exercise naturally through the discrete Snell envelope. Real contracts, however,
+# are not specified by a maturity T and a constant yield q: they are specified by calendar dates
+# (valuation, spot, expiry, settlement, ex-dividend and payment dates), by cash dividends, by an
+# exercise schedule, and by a day-count convention that turns dates into year fractions. This project
+# builds a production-style CRR pricer in which every relevant date sits exactly on the tree.
+
+# %% [markdown]
 # Test case: CRR prices of calls and puts, K ∈ {90, 100, 110}, European / Bermudan / American.
 # Market conventions: ACT/365F zero curve, T+2 premium and exercise settlement, calendar-time variance.
 
+# %%
 from datetime import date, timedelta
 
+import matplotlib.pyplot as plt
 import numpy as np
 
 from objects.conventions import tau
@@ -24,3 +36,19 @@ strikes = (90, 100, 110)
 N = 220                                                    # Δt = 1 day, so every date sits exactly on a node
 
 pricer = Pricer(S0, sigma, curve, t0, dividends)
+# %% [markdown]
+## Snapping error decreases as N increases.
+
+Ns = np.arange(10, 1001)
+option = CallOption(100, T, "Bermudan", bermudan)
+error = [max(map(abs, BinomialTree(option, S0, n, sigma, t0, dividends).snapping_error().values())) for n in Ns]
+fig, ax = plt.subplots(figsize=(9, 5))
+ax.loglog(Ns, error, ".", ms=3, label="max |node time − true time| over ex-dates and Bermudan dates")
+ax.loglog(Ns, 365 * tau(t0, T) / (2 * Ns), "k--", label="bound 365 Δt / 2 = 110 / N")
+for k in (1, 2, 3, 4):
+    ax.axvline(220 * k, color="C3", lw=0.8, label="N = 220 k: Δt = 1/k day, error = 0" if k == 1 else None)
+ax.set(xlabel="number of time steps N", ylabel="snapping error [days]", ylim=(1e-2, 20))
+ax.legend()
+plt.show()
+
+# %%
